@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资讯速递</title>
+<style>
+  body { max-width:720px; margin:40px auto; padding:0 20px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; color:#1e293b; background:#fff; }
+  h1 { font-size:20px; margin-bottom:4px; }
+  .time { color:#94a3b8; font-size:13px; margin-bottom:24px; }
+  .cat { font-size:14px; font-weight:700; color:#64748b; margin:20px 0 8px; padding-bottom:4px; border-bottom:1px solid #e2e8f0; }
+  .item { margin:10px 0; padding:8px 12px; border-left:2px solid #e2e8f0; }
+  .item a { color:#2563eb; text-decoration:none; font-weight:500; }
+  .item a:hover { text-decoration:underline; }
+  .item .summary { color:#64748b; font-size:13px; margin-top:2px; }
+  .item .meta { color:#94a3b8; font-size:12px; margin-top:4px; }
+  .score { font-size:11px; color:#f59e0b; }
+  .footer { margin-top:40px; padding-top:16px; border-top:1px solid #e2e8f0; color:#cbd5e1; font-size:12px; text-align:center; }
+  #empty { text-align:center; color:#94a3b8; padding:60px 0; }
+</style>
+</head>
+<body>
+<div id="empty"><p>📡 等待今日推送…</p><p style="font-size:13px;">每天早上 10:00 自动推送</p></div>
+<div id="content" style="display:none;"></div>
+<div class="footer">AI 资讯推送系统</div>
+
+<script>
+async function poll() {
+  try {
+    const res = await fetch('/api/latest');
+    const data = await res.json();
+    if (!data.articles || !data.articles.length) return;
+
+    document.getElementById('empty').style.display = 'none';
+    const content = document.getElementById('content');
+    content.style.display = 'block';
+
+    // 按分类分组
+    const groups = {};
+    for (const a of data.articles) {
+      const cat = a.category || '📌 其他';
+      if (!groups[cat]) groups[cat] = [];
+      if (groups[cat].length < 10) groups[cat].push(a);
+    }
+
+    let html = `<h1>📰 资讯速递</h1><div class="time">${data.timeStr} · 共 ${data.articles.length} 条</div>`;
+    for (const [cat, items] of Object.entries(groups)) {
+      html += `<div class="cat">${cat}</div>`;
+      for (const item of items) {
+        html += `<div class="item">
+          <a href="${item.link}" target="_blank">${esc(item.title)}</a>
+          ${item.summary ? `<div class="summary">${esc(item.summary)}</div>` : ''}
+          <div class="meta">
+            ${item.source ? '📰 ' + esc(item.source) + ' · ' : ''}
+            ${item.score ? `<span class="score">${item.score}/10</span>` : ''}
+          </div>
+        </div>`;
+      }
+    }
+    content.innerHTML = html;
+  } catch(e) {}
+}
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+poll();
+setInterval(poll, 30000);
+</script>
+</body>
+</html>

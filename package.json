@@ -1,0 +1,15 @@
+{
+  "name": "news-push",
+  "version": "1.0.0",
+  "description": "AI 驱动的新闻资讯实时推送系统",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "rss-parser": "^3.13.0"
+  }
+}
